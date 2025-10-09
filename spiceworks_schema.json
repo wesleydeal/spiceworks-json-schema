@@ -1,0 +1,418 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Spiceworks Ticket Export Schema",
+  "description": "Schema for Spiceworks help desk system export data including users, tickets, organizations, categories, and custom attributes",
+  "type": "object",
+  "required": ["users", "tickets", "organizations", "categories", "custom_attributes"],
+  "properties": {
+    "users": {
+      "type": "array",
+      "description": "List of all users in the help desk system",
+      "items": {
+        "type": "object",
+        "required": ["email", "role", "import_id"],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "User's email address (primary identifier)"
+          },
+          "first_name": {
+            "type": ["string", "null"],
+            "description": "User's first name (may be null for some end users)"
+          },
+          "last_name": {
+            "type": ["string", "null"],
+            "description": "User's last name (may be null for some end users)"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["admin", "end_user"],
+            "description": "User role in the system"
+          },
+          "hourly_rate": {
+            "type": "number",
+            "description": "Hourly rate for time tracking (0 for most users)"
+          },
+          "import_id": {
+            "type": "integer",
+            "description": "Internal system ID for the user"
+          }
+        }
+      }
+    },
+    "tickets": {
+      "type": "array",
+      "description": "List of all support tickets",
+      "items": {
+        "type": "object",
+        "required": ["created_at", "import_id", "ticket_number", "summary", "description", "status", "priority", "type", "receipt_type"],
+        "properties": {
+          "import_id": {
+            "type": "integer",
+            "description": "Internal system ID for the ticket"
+          },
+          "ticket_number": {
+            "type": "string",
+            "description": "Human-readable ticket number"
+          },
+          "summary": {
+            "type": "string",
+            "description": "Brief summary/title of the ticket"
+          },
+          "description": {
+            "type": "string",
+            "description": "Detailed description of the issue"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["open", "closed", "pending", "waiting"],
+            "description": "Current status of the ticket"
+          },
+          "priority": {
+            "type": "string",
+            "pattern": "^[1-5]$",
+            "description": "Priority level (1=highest, 5=lowest)"
+          },
+          "type": {
+            "type": "string",
+            "description": "Type of ticket (typically 'Ticket')"
+          },
+          "receipt_type": {
+            "type": "string",
+            "enum": ["web", "email", "portal"],
+            "description": "How the ticket was received"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the ticket was created"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the ticket was last updated"
+          },
+          "closed_at": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "When the ticket was closed (null if not closed)"
+          },
+          "status_changed_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the status was last changed"
+          },
+          "close_time_secs": {
+            "type": ["integer", "null"],
+            "description": "Time taken to close in seconds (null if not closed)"
+          },
+          "created_by": {
+            "type": "integer",
+            "description": "ID of user who created the ticket"
+          },
+          "assigned_to": {
+            "type": ["integer", "null"],
+            "description": "ID of assigned admin (null if unassigned)"
+          },
+          "end_user_id": {
+            "type": ["integer", "null"],
+            "description": "ID of the end user who reported the issue"
+          },
+          "organization_id": {
+            "type": ["integer", "null"],
+            "description": "ID of the organization"
+          },
+          "desktop_id": {
+            "type": ["integer", "null"],
+            "description": "ID of associated desktop/computer"
+          },
+          "alerted": {
+            "type": "boolean",
+            "description": "Whether alerts are enabled for this ticket"
+          },
+          "muted": {
+            "type": "boolean",
+            "description": "Whether notifications are muted for this ticket"
+          },
+          "ticket_rules_enabled": {
+            "type": "boolean",
+            "description": "Whether ticket rules apply to this ticket"
+          },
+          "Comments": {
+            "type": "array",
+            "description": "All comments and updates on the ticket",
+            "items": {
+              "type": "object",
+              "required": ["created_at", "import_id", "body", "is_public", "action"],
+              "properties": {
+                "import_id": {
+                  "type": "integer",
+                  "description": "Internal ID for the comment"
+                },
+                "body": {
+                  "type": "string",
+                  "description": "Comment content"
+                },
+                "action": {
+                  "type": "string",
+                  "description": "Type of action (comment, status change, etc.)"
+                },
+                "is_public": {
+                  "type": "boolean",
+                  "description": "Whether comment is visible to end users"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When the comment was created"
+                },
+                "updated_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When the comment was last updated"
+                },
+                "created_by": {
+                  "type": "integer",
+                  "description": "ID of user who created the comment"
+                },
+                "creator_id": {
+                  "type": ["integer", "null"],
+                  "description": "Creator ID reference"
+                },
+                "ticket_id": {
+                  "type": "integer",
+                  "description": "ID of the parent ticket"
+                },
+                "organization_id": {
+                  "type": ["integer", "null"],
+                  "description": "Organization ID reference"
+                },
+                "ticket_muted": {
+                  "type": "boolean",
+                  "description": "Whether ticket was muted at time of comment"
+                },
+                "details": {
+                  "type": ["string", "null"],
+                  "description": "Additional details about the comment action"
+                }
+              }
+            }
+          },
+          "CustomAttributes": {
+            "type": "array",
+            "description": "Custom attribute values for this ticket",
+            "items": {
+              "type": "object",
+              "required": ["import_id", "custom_attribute_id"],
+              "properties": {
+                "import_id": {
+                  "type": "integer",
+                  "description": "Internal ID for this custom attribute value"
+                },
+                "custom_attribute_id": {
+                  "type": "integer",
+                  "description": "ID of the custom attribute definition"
+                },
+                "value": {
+                  "type": ["string", "null"],
+                  "description": "The actual value of the custom attribute"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "organizations": {
+      "type": "array",
+      "description": "List of organizations/departments",
+      "items": {
+        "type": "object",
+        "required": ["name", "import_id", "created_at", "updated_at"],
+        "properties": {
+          "import_id": {
+            "type": "integer",
+            "description": "Internal system ID for the organization"
+          },
+          "name": {
+            "type": "string",
+            "description": "Organization name"
+          },
+          "domain_whitelist": {
+            "type": ["string", "null"],
+            "description": "Email domains associated with this organization"
+          },
+          "email_display_name": {
+            "type": ["string", "null"],
+            "description": "Display name for outgoing emails"
+          },
+          "host": {
+            "type": ["string", "null"],
+            "description": "Host domain for organization"
+          },
+          "outbound_email": {
+            "type": ["string", "null"],
+            "description": "Outbound email address"
+          },
+          "portal_enabled": {
+            "type": "boolean",
+            "description": "Whether end-user portal is enabled"
+          },
+          "end_user_reopens_ticket": {
+            "type": "boolean",
+            "description": "Whether end users can reopen tickets"
+          },
+          "wants_automatic_assignment": {
+            "type": "boolean",
+            "description": "Whether tickets are auto-assigned"
+          },
+          "notification_settings": {
+            "type": "object",
+            "description": "Notification preferences object"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the organization was created"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the organization was last updated"
+          }
+        }
+      }
+    },
+    "categories": {
+      "type": "array",
+      "description": "Ticket categories for organization",
+      "items": {
+        "type": "object",
+        "required": ["name", "import_id", "type", "created_at", "updated_at"],
+        "properties": {
+          "import_id": {
+            "type": "integer",
+            "description": "Internal system ID for the category"
+          },
+          "name": {
+            "type": "string",
+            "description": "Category name"
+          },
+          "type": {
+            "type": "string",
+            "description": "Type of category (usually 'Category')"
+          },
+          "organization_id": {
+            "type": ["integer", "null"],
+            "description": "Organization this category belongs to"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the category was created"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the category was last updated"
+          }
+        }
+      }
+    },
+    "custom_attributes": {
+      "type": "array",
+      "description": "Custom field definitions for tickets",
+      "items": {
+        "type": "object",
+        "required": ["name", "label", "attr_type", "col_type", "type", "import_id", "created_at", "updated_at"],
+        "properties": {
+          "import_id": {
+            "type": "integer",
+            "description": "Internal system ID for the custom attribute"
+          },
+          "name": {
+            "type": "string",
+            "description": "Internal name/identifier for the field"
+          },
+          "label": {
+            "type": "string",
+            "description": "Display label shown to users"
+          },
+          "attr_type": {
+            "type": "string",
+            "enum": ["text_field", "textarea", "dropdown", "checkbox", "date", "number"],
+            "description": "Type of custom field"
+          },
+          "col_type": {
+            "type": "string",
+            "description": "Database column type"
+          },
+          "sql_type": {
+            "type": "string",
+            "description": "SQL data type"
+          },
+          "type": {
+            "type": "string",
+            "description": "Object type (usually 'CustomAttribute')"
+          },
+          "model": {
+            "type": "string",
+            "description": "Model this attribute applies to"
+          },
+          "custom": {
+            "type": "boolean",
+            "description": "Whether this is a custom field"
+          },
+          "options": {
+            "type": "array",
+            "description": "Available options for dropdown fields",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Option display name"
+                },
+                "value": {
+                  "type": "string",
+                  "description": "Option value"
+                }
+              }
+            }
+          },
+          "position": {
+            "type": "integer",
+            "description": "Display order position"
+          },
+          "required_in_portal": {
+            "type": "boolean",
+            "description": "Whether field is required in end-user portal"
+          },
+          "included_in_portal": {
+            "type": "boolean",
+            "description": "Whether field is shown in end-user portal"
+          },
+          "creator_id": {
+            "type": ["integer", "null"],
+            "description": "ID of user who created this attribute"
+          },
+          "organization_id": {
+            "type": ["integer", "null"],
+            "description": "Organization this attribute belongs to"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the attribute was created"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the attribute was last updated"
+          }
+        }
+      }
+    }
+  }
+}
